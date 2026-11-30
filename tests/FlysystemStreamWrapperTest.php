@@ -63,6 +63,31 @@ class FlysystemStreamWrapperTest extends \PHPUnit_Framework_TestCase
         $this->assertFalse(in_array('test2', stream_get_wrappers(), true));
     }
 
+    public function testOpeningAStreamDeclaresItsContext()
+    {
+        $property = new \ReflectionProperty('Twistor\FlysystemStreamWrapper', 'context');
+        $this->assertTrue($property->isPublic());
+
+        $deprecations = [];
+        set_error_handler(function ($level, $message) use (&$deprecations) {
+            $deprecations[] = $message;
+
+            return true;
+        }, E_DEPRECATED);
+
+        try {
+            FlysystemStreamWrapper::register('ctx', new Filesystem(new Local(sys_get_temp_dir())));
+            $handle = fopen('ctx://test-context.txt', 'w', false, stream_context_create());
+            fwrite($handle, 'context');
+            fclose($handle);
+            unlink('ctx://test-context.txt');
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame([], $deprecations);
+    }
+
     public function tearDown()
     {
         FlysystemStreamWrapper::unregisterAll();
