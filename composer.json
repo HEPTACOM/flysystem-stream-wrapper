@@ -11,6 +11,7 @@
         }
     ],
     "require": {
+        "php": ">=7.1",
         "league/flysystem": "^1.0.9",
         "twistor/stream-util": "~1.0"
     },

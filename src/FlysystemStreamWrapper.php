@@ -149,6 +149,15 @@ class FlysystemStreamWrapper
     protected $uri;
 
     /**
+     * The stream context, which PHP sets on every instance of a stream wrapper.
+     *
+     * Declared, as PHP 8.2 and later deprecate creating it as dynamic property.
+     *
+     * @var resource|null
+     */
+    public $context;
+
+    /**
      * Registers the stream wrapper protocol if not already registered.
      *
      * @param string              $protocol      The protocol.
@@ -158,7 +167,7 @@ class FlysystemStreamWrapper
      *
      * @return bool True if the protocol was registered, false if not.
      */
-    public static function register($protocol, FilesystemInterface $filesystem, array $configuration = null, $flags = 0)
+    public static function register($protocol, FilesystemInterface $filesystem, ?array $configuration = null, $flags = 0)
     {
         if (static::streamWrapperExists($protocol)) {
             return false;
